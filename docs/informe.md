@@ -2,8 +2,8 @@
 
 **Proyecto:** Cadena de Custodia Documental sobre blockchain de prueba
 **Repositorio:** `<PEGAR AQUÍ LA URL PÚBLICA DE GITHUB>`
-**Autor:** `<TU NOMBRE>`
-**Fecha:** `<FECHA DE ENTREGA>`
+**Autor:** Daniela Robles
+**Fecha:** 24 de julio de 2026
 
 > Cómo convertir este archivo a PDF: ábrelo en VS Code con la extensión
 > "Markdown PDF" (clic derecho → Export (pdf)), o pégalo en Google Docs /
