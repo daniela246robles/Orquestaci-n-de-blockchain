@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: custodia-contract
+  labels:
+    app: custodia-contract
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: custodia-contract
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: custodia-contract
+    spec:
+      containers:
+        - name: custodia-contract
+          image: custodia-contract:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: rpc
+              containerPort: 8545
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

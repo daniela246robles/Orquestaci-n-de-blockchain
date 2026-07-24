@@ -1,0 +1,20 @@
+{
+  "name": "smart-contract-k8s-votacion",
+  "version": "1.0.0",
+  "description": "Smart contract de votacion orquestado con Kubernetes",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "node": "hardhat node --hostname 0.0.0.0",
+    "deploy": "hardhat run scripts/deploy.js --network localhost",
+    "server": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.10",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "ethers": "^6.13.2"
+  }
+}
