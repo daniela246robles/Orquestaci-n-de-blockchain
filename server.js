@@ -44,14 +44,28 @@ app.get("/status", async (_req, res) => {
 
     const registros = [];
     for (let i = 0; i < total; i++) {
-      const [hashDocumento, nombreDocumento, custodio, timestamp] = await contrato.obtenerRegistro(i);
-      registros.push({
-        id: i,
-        nombreDocumento,
-        hashDocumento,
-        custodio,
-        timestamp: timestamp.toString(),
-      });
+      const r = await contrato.obtenerRegistro(i);
+      // Compatibilidad v1 (sin clasificacion) y v2 (con clasificacion PUBLICO/CONFIDENCIAL)
+      if (r.length === 4) {
+        const [hashDocumento, nombreDocumento, custodio, timestamp] = r;
+        registros.push({
+          id: i,
+          nombreDocumento,
+          hashDocumento,
+          custodio,
+          timestamp: timestamp.toString(),
+        });
+      } else {
+        const [nombreDocumento, hashDocumento, custodio, timestamp, clasificacion] = r;
+        registros.push({
+          id: i,
+          nombreDocumento,
+          hashDocumento,
+          custodio,
+          timestamp: timestamp.toString(),
+          clasificacion: Number(clasificacion) === 0 ? "PUBLICO" : "CONFIDENCIAL",
+        });
+      }
     }
 
     res.json({
@@ -68,10 +82,19 @@ app.get("/status", async (_req, res) => {
 
 app.post("/custodia", async (req, res) => {
   try {
-    const { contrato } = cargarContrato();
-    const { nombreDocumento, contenido } = req.body;
+    const { contrato, deployed } = cargarContrato();
+    const { nombreDocumento, contenido, clasificacion } = req.body;
     const hashDocumento = ethers.keccak256(ethers.toUtf8Bytes(contenido || nombreDocumento));
-    const tx = await contrato.registrarCustodia(hashDocumento, nombreDocumento);
+
+    const esV2 = deployed.version.startsWith("2");
+    const tx = esV2
+      ? await contrato.registrarCustodia(
+          hashDocumento,
+          nombreDocumento,
+          clasificacion === "CONFIDENCIAL" ? 1 : 0
+        )
+      : await contrato.registrarCustodia(hashDocumento, nombreDocumento);
+
     await tx.wait();
     res.json({ status: "custodia registrada", pod: os.hostname(), tx: tx.hash });
   } catch (error) {

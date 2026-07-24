@@ -5,7 +5,7 @@ metadata:
   labels:
     app: custodia-contract
 spec:
-  replicas: 3
+  replicas: 5
   selector:
     matchLabels:
       app: custodia-contract
@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
         - name: custodia-contract
-          image: custodia-contract:v1
+          image: custodia-contract:v2
           imagePullPolicy: IfNotPresent
           ports:
             - name: rpc
